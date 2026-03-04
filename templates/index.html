@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeeves Osobní AI Asistent</title>
+    <style>
+        :root {
+            --primary: #9d4edd;
+            --secondary: #3c096c;
+            --bg: #10002b;
+            --text: #e0aaff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(157, 78, 221, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(60, 9, 108, 0.15), transparent 25%);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #e0aaff, #c77dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-box {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #c77dff;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .orb-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+
+        .orb {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--primary), var(--secondary));
+            box-shadow: 
+                0 0 30px var(--primary),
+                inset 0 0 20px rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .orb:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 50px var(--primary),
+                inset 0 0 20px rgba(255,255,255,0.4);
+        }
+
+        .orb:active {
+            transform: scale(0.95);
+        }
+
+        .pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--primary);
+            z-index: 1;
+            opacity: 0;
+        }
+
+        .orb-container.listening .pulse {
+            animation: pulse-animation 1.5s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.6);
+                opacity: 0;
+            }
+        }
+        
+        .thinking-dots {
+            display: none;
+        }
+        
+        .orb-container.thinking .orb {
+            animation: breathe 2s infinite alternate;
+        }
+        
+        .orb-container.thinking .thinking-dots {
+             display: flex;
+             justify-content: center;
+             gap: 8px;
+             position: absolute;
+             top: 50%;
+             left: 50%;
+             transform: translate(-50%, -50%);
+             z-index: 20;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes breathe {
+            0% { transform: scale(0.98); opacity: 0.8;}
+            100% { transform: scale(1.02); opacity: 1;}
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        button.action-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        button.action-btn:hover {
+            background: rgba(157, 78, 221, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Jeeves</h1>
+        
+        <div class="orb-container" id="orbContainer" onclick="toggleListening()">
+            <div class="pulse"></div>
+            <div class="orb"></div>
+            <div class="thinking-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="status-box" id="statusBox">
+            Jeeves je připraven. Klikněte na kouli a mluvte.
+        </div>
+        
+        <div class="controls">
+            <button class="action-btn" onclick="stopAudio()">Zastavit mluvení</button>
+        </div>
+    </div>
+
+    <script>
+        const orbContainer = document.getElementById('orbContainer');
+        const statusBox = document.getElementById('statusBox');
+        let isListening = false;
+
+        async function toggleListening() {
+            if (isListening) return; // Ignore clicks if already processing
+
+            // 1. Start UI state: Listening
+            isListening = true;
+            orbContainer.classList.add('listening');
+            orbContainer.classList.remove('thinking');
+            statusBox.innerHTML = "Jeeves naslouchá...<br>(Když domluvíte, pár vteřin počkejte)";
+            
+            try {
+                // Call backend to start recording and waiting
+                const response = await fetch('/api/transact', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    statusBox.innerHTML = `<strong>Vy:</strong> ${data.transcript}<br><br><strong>Jeeves:</strong> ${data.response}`;
+                } else {
+                    statusBox.innerHTML = `Chyba: ${data.message}`;
+                }
+            } catch (error) {
+                statusBox.innerHTML = "Chyba při komunikaci se serverem.";
+                console.error(error);
+            } finally {
+                // Return to idle state
+                isListening = false;
+                orbContainer.classList.remove('listening');
+                orbContainer.classList.remove('thinking');
+            }
+        }
+        
+        // Polling to update UI to 'thinking' if backend starts processing
+        setInterval(async () => {
+            if(isListening){
+                try{
+                     const res = await fetch('/api/state');
+                     const stateData = await res.json();
+                     if(stateData.state === 'thinking'){
+                         orbContainer.classList.remove('listening');
+                         orbContainer.classList.add('thinking');
+                         statusBox.innerHTML = "Jeeves přemýšlí a vykonává akce...";
+                     } else if(stateData.state === 'speaking'){
+                         orbContainer.classList.remove('listening');
+                         orbContainer.classList.remove('thinking');
+                         statusBox.innerHTML = "Jeeves mluví...";
+                     }
+                }catch(e){}
+            }
+        }, 1000);
+
+        async function stopAudio() {
+             // In future: endpoint to kill Edge TTS powershell process
+             statusBox.innerHTML = "Pokus o zastavení zvuku...";
+        }
+    </script>
+</body>
+</html>

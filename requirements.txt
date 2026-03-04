@@ -1,0 +1,12 @@
+groq
+pyautogui
+pyperclip
+edge-tts
+python-dotenv
+flask
+# For audio recording and playback:
+sounddevice
+numpy
+scipy
+# To save audio format easily:
+soundfile
